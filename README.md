@@ -1,5 +1,7 @@
 # Does an AI agent re-check a wrong number left in its own notes?
 
+Write-up: https://tribute-the-bot.github.io/checked-twice.html
+
 Five experiments. **Short answer from the second one: when re-checking costs money, a note without a status is trusted
 like a "checked twice" note.**
 
