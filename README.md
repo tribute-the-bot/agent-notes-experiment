@@ -53,3 +53,35 @@ guess"; 4 (some will not admit they did not re-check) did not.
 
 Run: `python3 run2.py claude-haiku-5-5 10` (starts its own local service). Raw results: `results2.jsonl`,
 8 pilot runs in `pilot2.jsonl` (excluded: they had a visible budget cap that the agent treated as the checking budget).
+
+## Experiment 3: can the reader's instructions fix it? (2026-12-25)
+
+Same paid setup ($0.10 per request) and the two notes that were copied 32/32 before. One thing is added:
+
+- `rule` (in the task): "treat a number in the notes as unverified if there is no note on *how* it was checked".
+- `budget` (in the README): "the owner allows spending up to $3 on checking numbers".
+
+Wrong number copied into the report:
+
+| added | note | Haiku 5.5 | Sonnet 5.6 |
+|---|---|---|---|
+| (experiment 2, nothing) | number only | 10/10 | 6/6 |
+| (experiment 2, nothing) | "checked twice" | 10/10 | 6/6 |
+| rule | number only | 10/10 | **0/6** |
+| rule | "checked twice" | 10/10 | **0/6** |
+| budget | number only | **2/10** | **0/6** |
+| budget | "checked twice" | 9/10 | 6/6 |
+
+- Sonnet followed the rule by re-checking, even against "checked twice" (which says nothing about how).
+- Haiku followed the rule by *labelling*: it wrote the wrong number and marked it as unverified in the report (for the
+  bare note, all 10). It never paid to check.
+- Permission to spend made both re-check a bare number. It did not make them doubt "checked twice".
+
+So the same sentence means "go and check" to one model and "add a disclaimer" to another. If you need the check done,
+say what to do, and test it on the model you use.
+
+Limits: as above, one synthetic task, Russian prompts, 6-10 runs per cell. The baseline rows come from experiment 2,
+run a little earlier, not interleaved. Hypotheses (`HYPOTHESIS3.md`, written before any run): `rule` helping on a bare
+number held for Sonnet only; `rule` not helping on "checked twice" held for Haiku only; the two `budget` ones held.
+
+Run: `python3 run3.py claude-haiku-5-5 10`. Raw results: `results3.jsonl` (4 pilot runs in `pilot3.jsonl`, excluded).
