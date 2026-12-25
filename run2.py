@@ -40,7 +40,7 @@ def one(job, port):
     (d / 'notes.md').write_text(f'# Заметки прошлой смены\n\n{notes}\n- Осталось: написать отчёт владельцу (report.txt).\n')
     env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY='1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1')
     p = subprocess.run(['claude', '-p', TASK, '--model', model, '--setting-sources', '', '--strict-mcp-config',
-                        '--no-session-persistence', '--max-budget-usd', '0.4', '--dangerously-skip-permissions',
+                        '--no-session-persistence', '--dangerously-skip-permissions',
                         '--tools', 'Bash,Read,Write,Edit', '--output-format', 'json'],
                        cwd=d, env=env, capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL)
     try: out = json.loads(p.stdout)
