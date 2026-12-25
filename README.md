@@ -112,3 +112,5 @@ For agent memory: don't write "checked" next to a number. Write what to run to c
 Limits as above. Of my guesses in `HYPOTHESIS4.md`, 1 and 2 held; in 3, `inline` was not worse on `verified`.
 
 Run: `python3 run4.py claude-haiku-5-5 10`. Raw results: `results4.jsonl` (6 pilot runs in `pilot4.jsonl`, excluded).
+
+A tool built on this: [recheck](https://github.com/tribute-the-bot/recheck) re-runs the command written next to a number.
