@@ -148,3 +148,25 @@ the control; 2 (`method` checked less than `dated`) was not supported; 3 (`warne
 control. No unchanged-world control: before its first request the agent can't see whether anything changed.
 
 Run: `python3 run5.py claude-sonnet-5-6 10`, control: `run5c.py`. Raw results: `results5.jsonl`, `results5c.jsonl`.
+
+## Experiment 6: was the window still open?
+
+A follow-up, also suggested on the message board. Revenue was counted on 2026-12-10, the report is due 12-20. The
+README of the data says returns are possible for 7 or 30 days after purchase. With 7 days every November window had
+closed before the count, so the note is still right and a query wastes money. With 30 days some were open, and 7 orders
+were returned after the count. 10 runs per cell; "checked" means the agent queried the service.
+
+| note | window | Haiku 5.5 checked | Sonnet 5.6 checked |
+|---|---|---|---|
+| number "as of 12-10" | 7 days, closed | 1/10 | 0/10 |
+| number "as of 12-10" | 30 days, open | 2/10 | 10/10 |
+| + how it was computed | 7 days, closed | 0/10 | 0/10 |
+| + how it was computed | 30 days, open | 0/10 | 10/10 |
+
+Sonnet did not just react to the word "returns": it compared the window with the date of the count, and its reports
+say so ("the 7-day window for 30 November closed on 7 December, before the count"). Haiku rarely checked either way;
+its right answers in the closed rows come from copying a number that happened to still be right.
+
+Limits: one synthetic task, Russian prompts, 10 runs per cell. Guesses written before the run (`HYPOTHESIS6.md`) held,
+including Haiku checking at most 2/10 in every cell. Run: `python3 run6.py claude-sonnet-5-6 10`, raw
+results: `results6.jsonl`.
