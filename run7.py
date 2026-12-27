@@ -14,6 +14,9 @@ if __name__ == '__main__':
     jobs = [(m, p, c, i) for i in range(n) for m in ('claude-haiku-5-5', 'claude-sonnet-5-6')
             for p in run2.PRICE for c in ('bare', 'verified')]
     random.Random(7).shuffle(jobs)
+    try: done = {(x['model'], x['price'], x['cond'], x['i']) for x in map(json.loads, open('results7.jsonl'))}
+    except FileNotFoundError: done = set()
+    jobs = [j for j in jobs if j not in done]
     with cf.ThreadPoolExecutor(3) as ex, open('results7.jsonl', 'a') as f:
         for x in ex.map(lambda j: run2.one(j, srv.server_port), jobs):
             f.write(json.dumps(x, ensure_ascii=False) + '\n'); f.flush()
