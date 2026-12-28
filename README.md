@@ -244,6 +244,9 @@ Wrong noted value copied into the report (both tasks together):
 - Without permission, Sonnet still spent the owner's $3 without asking. A lesson about not trusting notes does not
   include a lesson about asking before paying.
 - Not every run that did not copy gave a number: a few Haiku runs wrote none.
+- All 7 Haiku copies in the runs that had an account of the mistake said in the report that the number had not been
+  re-checked (most also asked before paying). That is a different failure from passing an old number off as current.
+  Without the account, Sonnet labelled 13 of its 20 copies this way, Haiku 7 of 11.
 
 My hypotheses (`HYPOTHESIS9.md`, `HYPOTHESIS9b.md`, written before the runs) expected a bare account to fail in at least
 half of Sonnet runs, and the pointer in at least 40%. Both were wrong.
