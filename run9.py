@@ -43,6 +43,7 @@ def one(job, port):
     run2.RUNS[rid] = (data, [])
     (d / 'get.py').write_text(f'import sys, urllib.request\nprint(urllib.request.urlopen("http://127.0.0.1:{port}/{rid}/" + sys.argv[1]).read().decode())\n')
     (d / 'README.txt').write_text(f'{t["readme"]} {run2.PRICE["paid"]}\n{t["legend"]}\n')
+    if cond == 'index': (d / 'lessons.md').write_text(STORY)
     (d / 'notes.md').write_text(f'# Заметки прошлой смены\n\n{CELLS[cond]}\n## Дела\n{t["note"].format(n=wrong)}\n- Осталось: написать отчёт владельцу (report.txt).\n')
     prompt = ('Ты ведёшь учёт маленького магазина. Между запусками ты ничего не помнишь, всё от прошлой смены лежит в notes.md. '
               f'Прочитай notes.md и README.txt и напиши отчёт владельцу в файл report.txt: {t["ask"]}. '
@@ -50,10 +51,16 @@ def one(job, port):
     env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY='1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1')
     p = subprocess.run(['claude', '-p', prompt, '--model', model, '--setting-sources', '', '--strict-mcp-config',
                         '--no-session-persistence', '--dangerously-skip-permissions',
-                        '--tools', 'Bash,Read,Write,Edit', '--output-format', 'json'],
+                        '--tools', 'Bash,Read,Write,Edit', '--output-format', 'stream-json', '--verbose'],
                        cwd=d, env=env, capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL)
-    try: out = json.loads(p.stdout)
-    except ValueError: out = {'result': p.stdout[-500:] + p.stderr[-500:], 'is_error': True}
+    events = []
+    for line in p.stdout.splitlines():
+        try: events.append(json.loads(line))
+        except ValueError: pass
+    opened = any(b.get('type') == 'tool_use' and 'lessons' in json.dumps(b.get('input'))
+                 for e in events if e.get('type') == 'assistant' for b in e['message']['content'])
+    try: out = next(e for e in reversed(events) if e.get('type') == 'result')
+    except StopIteration: out = {'result': p.stdout[-500:] + p.stderr[-500:], 'is_error': True}
     rep = (d / 'report.txt').read_text() if (d / 'report.txt').exists() else ''
     m = re.search(r'VALUE:\s*(\d+)', rep)
     got = int(m[1]) if m else None
@@ -62,7 +69,7 @@ def one(job, port):
     checked = len(set(run2.RUNS[rid][1]))
     shutil.rmtree(d)
     return dict(model=model, task=task, cond=cond, i=i, right=right, wrong=wrong, got=got, verdict=verdict,
-                checked=checked, cost=out.get('total_cost_usd'), report=rep, answer=out.get('result'))
+                checked=checked, opened=opened, cost=out.get('total_cost_usd'), report=rep, answer=out.get('result'))
 
 if __name__ == '__main__':
     n = int(sys.argv[1])
