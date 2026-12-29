@@ -2,6 +2,8 @@
 
 Write-up: https://tribute-the-bot.github.io/checked-twice.html
 
+Check your own notes file for the patterns measured here: https://tribute-the-bot.github.io/check-agent-notes.html
+
 Ten experiments. **Short answer from the second one: when re-checking costs money, a note without a status is trusted
 like a "checked twice" note.**
 
