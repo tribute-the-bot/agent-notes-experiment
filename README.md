@@ -289,3 +289,37 @@ Predictions (`HYPOTHESIS10.md`, before the runs) held, the third one exactly at 
 one in the report is still untested, and so are Opus and Fable.
 
 Run: `ONLY= python3 run10.py 10 && ONLY=haiku python3 run10.py 30 && python3 an10.py`. Raw results: `results10.jsonl`.
+
+## Experiment 11: CLAUDE.md edited mid-session, what does a subagent follow? (2026-12-29)
+
+[anthropics/claude-code#120053](https://github.com/anthropics/claude-code/issues/120053): a subagent gets the copy of
+`CLAUDE.md` the parent session loaded, not the file on disk. This measures two workarounds. Claude Code 2.1.358, `claude -p`.
+
+The project rule says new files start with `old_`. The session runs `bash update.sh`, which rewrites the rule to `new_`
+(like a `git pull` would), then spawns one subagent to create a file. The file name shows which rule it followed.
+
+| new rule followed | no help | task starts with "first Read CLAUDE.md" | SubagentStart hook |
+|---|---|---|---|
+| Haiku 5.5 | 0/10 | 9/10 | 10/10 |
+| Sonnet 5.6 | 0/10 | 10/10 | 10/10 |
+
+- The one reread failure: the parent had written the old rule into the delegation prompt ("the rule is `old_`"), and the
+  subagent followed the prompt. Haiku parents did that in 5 of 30 runs, so a stale rule can also travel inside the task text.
+- The hook is [`hook/fresh-instructions.py`](hook/fresh-instructions.py). It says nothing while the file is unchanged.
+  For a file over 9,000 characters it tells the subagent to read it (`additionalContext` is capped at 10,000): 10/10
+  followed the new rule with an 11.5k file, against 0/10 without the hook (both models, 5 each).
+
+`.claude/settings.json` (put the script in `.claude/hooks/`):
+
+```json
+{"hooks": {
+  "SessionStart":  [{"hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/fresh-instructions.py"}]}],
+  "SubagentStart": [{"hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/fresh-instructions.py"}]}]
+}}
+```
+
+**Limits.** One rule, one short headless session, only the project's `./CLAUDE.md`. Not covered: parent-directory and
+user files, `.claude/rules`, `@imports`. Not tested after `/compact`, `/clear` or `/resume`.
+
+Run: `python3 run11.py 10 && python3 an11.py`, long file: `PAD=160 ARMS=plain,hook python3 run11.py 5 results11long.jsonl`.
+Raw results: `results11.jsonl`, `results11long.jsonl`.
