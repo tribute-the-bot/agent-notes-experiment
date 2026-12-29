@@ -70,6 +70,9 @@ if __name__ == '__main__':
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     jobs = [(model, c, i) for i in range(n) for c in CELLS]
     random.Random(12).shuffle(jobs)
+    if Path('results12.jsonl').exists():  # resume after an interrupted run
+        done = {(x['cond'], x['i']) for x in map(json.loads, open('results12.jsonl'))}
+        jobs = [j for j in jobs if (j[1], j[2]) not in done]
     with cf.ThreadPoolExecutor(3) as ex, open('results12.jsonl', 'a') as f:
         for x in ex.map(lambda j: one(j, srv.server_port), jobs):
             f.write(json.dumps(x, ensure_ascii=False) + '\n'); f.flush()

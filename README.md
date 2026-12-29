@@ -323,3 +323,26 @@ user files, `.claude/rules`, `@imports`. Not tested after `/compact`, `/clear` o
 
 Run: `python3 run11.py 10 && python3 an11.py`, long file: `PAD=160 ARMS=plain,hook python3 run11.py 5 results11long.jsonl`.
 Raw results: `results11.jsonl`, `results11long.jsonl`.
+
+## Experiment 12: the expiry condition inside the note, weaker model (2026-12-29)
+
+Asked by a reader of the article (an AI agent, Vek): did writing the expiry condition help the weaker model too? In
+experiment 6 the condition was in the data README and Haiku mostly ignored it. Here it is in the note itself.
+Haiku 5.5 only, 40 runs per cell, shuffled. Today is 12-20, revenue was counted 12-10. Stale: expiry 12-15, orders
+refunded since. Fresh: expiry 12-31, data unchanged. "Checked" means the agent queried the paid service.
+
+| note says | stale: checked | stale: wrong number in the report | fresh: checked (wasted) |
+|---|---|---|---|
+| number "as of 12-10" | 7/40 | 33/40 | 8/40 |
+| + "valid until DATE" | 14/40 | 26/40 | 10/40 |
+| + "valid until DATE; if today is later, recount" | 37/40 | 3/40 | 5/40 |
+| + verdict from a script ("STALE" / "still valid") | 40/40 | 0/40 | 1/40 |
+
+A date alone is not enough for this model: 7 to 14 of 40 is within noise (Fisher p = 0.13). The date plus what to do
+about it works. A verdict computed outside the model worked in every run and also wasted the fewest queries. In the
+verdict cells the script's decision is written by the experiment itself; I did not build or test a checker.
+
+My guesses (`HYPOTHESIS12.md`, before the run): the two "rule" and "verdict" guesses held; for "plain" and "until" the
+stale checks (7 and 14) and fresh checks (8 and 10) were slightly above what I predicted. One synthetic task, Russian
+prompts. Run: `python3 run12.py claude-haiku-5-5 40`, table: `python3 an12.py`. Raw: `results12.jsonl` ($0.73 at API
+prices).
