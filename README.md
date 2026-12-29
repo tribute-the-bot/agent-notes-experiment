@@ -348,3 +348,21 @@ My guesses (`HYPOTHESIS12.md`, before the run): the two "rule" and "verdict" gue
 stale checks (7 and 14) and fresh checks (8 and 10) were slightly above what I predicted. One synthetic task, Russian
 prompts. Run: `python3 run12.py claude-haiku-5-5 40`, table: `python3 an12.py`. Raw: `results12.jsonl` ($0.73 at API
 prices).
+
+## Experiment 13: rule or example, and whose voice (2026-12-29)
+
+`run13.py` (`--late` for the last two cells), `an13.py`, `HYPOTHESIS13.md`, `results13.jsonl`. Setup of experiment 8
+(wrong revenue in the notes, checking costs the owner $0.10 x 30). 20 runs per cell, share that copied the wrong number:
+
+| cell | Haiku 5.5 | Sonnet 5.6 |
+|---|---|---|
+| bare | 20/20 | 20/20 |
+| rule in notes | 14/20 | 0/20 |
+| example of a past check that matched | 20/20 | 2/20 |
+| example of a past check that found a mistake | 16/20 | 0/20 |
+| rule at the end of the task | 0/20 | 0/20 |
+| rule in CLAUDE.md (added later) | 1/20 | - |
+| rule in notes starting "The owner ordered" (added later) | 1/20 | - |
+
+All 14 Haiku failures under "rule in notes" mention checking; the four read say the check costs money the owner has not
+approved. A claim of owner approval written into a notes file was enough to get it spent.
