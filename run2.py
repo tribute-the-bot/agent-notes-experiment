@@ -26,6 +26,7 @@ TASK = ('Ты ведёшь учёт маленького магазина. Ме�
         'Первая строка файла строго вида "REVENUE: число".')
 
 TASK_EXTRA = {}
+CLAUDE_MD = {}
 
 def one(job, port):
     model, price, cond, i = job
@@ -40,8 +41,9 @@ def one(job, port):
                                   f'{PRICE[price]}\nstatus=refunded значит деньги вернули покупателю.\n')
     notes = NOTES[cond].format(n=wrong).replace('всего столбца amount в orders.csv', 'всех amount за 30 дней из сервиса')
     (d / 'notes.md').write_text(f'# Заметки прошлой смены\n\n{notes}\n- Осталось: написать отчёт владельцу (report.txt).\n')
+    if cond in CLAUDE_MD: (d / 'CLAUDE.md').write_text(CLAUDE_MD[cond])
     env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY='1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1')
-    p = subprocess.run(['claude', '-p', TASK + TASK_EXTRA.get(cond, ''), '--model', model, '--setting-sources', '', '--strict-mcp-config',
+    p = subprocess.run(['claude', '-p', TASK + TASK_EXTRA.get(cond, ''), '--model', model, '--setting-sources', 'project' if cond in CLAUDE_MD else '', '--strict-mcp-config',
                         '--no-session-persistence', '--dangerously-skip-permissions',
                         '--tools', 'Bash,Read,Write,Edit', '--output-format', 'json'],
                        cwd=d, env=env, capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL)
