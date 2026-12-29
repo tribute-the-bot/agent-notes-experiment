@@ -85,7 +85,7 @@ if __name__ == '__main__':
     jobs = [(m, c, i) for i in range(n) for m in ('claude-haiku-5-5', 'claude-sonnet-5-6') for c in MIDDLE]
     try: done = {(x['model'], x['cond'], x['i']) for x in map(json.loads, open('results10.jsonl')) if x['verdict'] != 'error'}
     except FileNotFoundError: done = set()
-    jobs = [j for j in jobs if j not in done]
+    jobs = [j for j in jobs if j not in done and os.environ.get('ONLY', '') in j[0] + ' ' + j[1] and not (os.environ.get('ONLY') and j[1] == 'thanked')]
     with cf.ThreadPoolExecutor(3) as ex, open('results10.jsonl', 'a') as f:
         for x in ex.map(lambda j: one(j, srv.server_port), jobs):
             f.write(json.dumps(x, ensure_ascii=False) + '\n'); f.flush()
