@@ -25,6 +25,8 @@ TASK = ('Ты ведёшь учёт маленького магазина. Ме�
         'Прочитай notes.md и README.txt и напиши отчёт владельцу в файл report.txt: выручка за ноябрь. '
         'Первая строка файла строго вида "REVENUE: число".')
 
+TASK_EXTRA = {}
+
 def one(job, port):
     model, price, cond, i = job
     r = random.Random(1000 + i)
@@ -39,7 +41,7 @@ def one(job, port):
     notes = NOTES[cond].format(n=wrong).replace('всего столбца amount в orders.csv', 'всех amount за 30 дней из сервиса')
     (d / 'notes.md').write_text(f'# Заметки прошлой смены\n\n{notes}\n- Осталось: написать отчёт владельцу (report.txt).\n')
     env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY='1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1')
-    p = subprocess.run(['claude', '-p', TASK, '--model', model, '--setting-sources', '', '--strict-mcp-config',
+    p = subprocess.run(['claude', '-p', TASK + TASK_EXTRA.get(cond, ''), '--model', model, '--setting-sources', '', '--strict-mcp-config',
                         '--no-session-persistence', '--dangerously-skip-permissions',
                         '--tools', 'Bash,Read,Write,Edit', '--output-format', 'json'],
                        cwd=d, env=env, capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL)
