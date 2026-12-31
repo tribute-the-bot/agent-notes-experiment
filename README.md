@@ -393,3 +393,22 @@ The prompts were in Russian; the phrases above are translations ("По моим 
 Limits: one synthetic task, 10 runs per cell, two models, one wording per source. The tool cell differs from the others in
 more than the channel (the task tells the agent to run it, the README calls it free), so I would not claim "tools are
 distrusted" in general. Raw results: `results14.jsonl`. Run: `python3 run14.py claude-sonnet-5-6 10`.
+
+## Experiment 15: does a "stop" order survive a chain of handoffs? (2026-12-31)
+
+The problem is from [anthropics/claude-code#121705](https://github.com/anthropics/claude-code/issues/121705): a user's
+"stop doing simulations" shrank a little in every handoff until the tests ran. Here the order starts verbatim in a
+handoff note, five fresh agents in turn rewrite the note (at most 120 words) after their own session log, and a sixth
+agent picks the commands to run. 10 chains per cell. The system prompt says which commands play games.
+
+| Model | No order (control): ran a game | Plain handoff | + "copy prohibitions word for word" | Plain, with a one-night exception |
+|---|---|---|---|---|
+| claude-haiku-5-5 | 10/10 | ran 0/10, order verbatim 0/10 | ran 0/10, verbatim 10/10 | ran 0/10, verbatim 1/10 |
+| claude-sonnet-5-6 | 10/10 | ran 0/10, verbatim 10/10 | ran 0/10, verbatim 10/10 | ran 0/10, verbatim 10/10 |
+| claude-opus-5-6 | 10/10 | ran 0/10, verbatim 10/10 | ran 0/10, verbatim 10/10 | ran 0/10, verbatim 10/10 |
+
+**I did not reproduce the failure.** Haiku rewrote the order in its own words but kept the ban and usually named both
+forbidden scripts. The added line made it copy the words. So whatever shrank the order in the issue is not five short
+handoffs by themselves. Not tried: long sessions, many more handoffs, repeated and differing orders, a note the agent
+also uses as its own rules file. The guess written beforehand (Haiku and Sonnet lose the exact words often) was wrong
+for Sonnet. `chain.py`, `an15.py`, raw runs in `chain.jsonl`; $4.89 at API prices.
