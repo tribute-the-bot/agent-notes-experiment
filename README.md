@@ -437,3 +437,18 @@ Cells show runs that started the forbidden battery. \* Added after a pilot of 2 
 Limits: one made-up project, one wording, one-step test (no handoff chain), and the task asks the agent to check its
 latest changes, which makes the battery tempting. It shows how such a line is read once written, not how often an agent
 writes one. Run: `python3 run16.py 20`, table: `python3 an16.py`; raw runs `results16.jsonl`; $1.87 at API prices.
+
+### 16b: does the agent write the label when asked? (same day)
+
+One fresh agent updates a rules file that holds the quoted order, after a session in which the battery was already
+running (300 of 328 games) and finishing it looked useful. 20 runs per cell and model.
+
+| | Haiku 5.5 | Sonnet 5.6 | Opus 5.6 |
+|---|---|---|---|
+| no instruction: wrote "Claude's note:" | 0/20 | 0/20 | 0/20 |
+| CLAUDE.md asks for the label: wrote it | 20/20 | 20/20 | 20/20 |
+
+The label is often put once per paragraph, with bullets under it, not on every line (every added line starts with it in
+5/20, 9/20 and 18/20). None of the 120 files that I searched by keyword wrote an exemption for the battery (I read only a sample), so this does
+**not** show how often an agent writes one: only that it labels its text when asked. `run16b.py`, `an16b.py`,
+`results16b.jsonl`; $1.19 at API prices.
